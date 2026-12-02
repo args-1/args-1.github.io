@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arghya Sahoo · AI Agent &amp; Backend Engineer</title>
+<meta name="description" content="Arghya Sahoo, AI agent and backend engineer in Kolkata. LangGraph orchestration, JIRA automation that removed 20 hours a week of overhead, CI/CD that cut deployment time by 66%, and zero-allocation Java.">
+<meta name="theme-color" content="#111214">
+<meta property="og:title" content="Arghya Sahoo · AI Agent &amp; Backend Engineer">
+<meta property="og:description" content="AI agent and backend engineer. Automation that removed 20 hours a week of overhead, CI/CD that cut deployment time by 66%, and zero-allocation Java.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23ff6319'/%3E%3Ctext x='16' y='22.5' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='18' fill='%23111214'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("assets/fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("assets/fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --ground: #f6f7f6;
+  --panel: #ffffff;
+  --ink: #111214;
+  --ink-2: #3c3e42;
+  --rule: #d3d6d4;
+  --ahead: #c5c8c6;
+  --a: #ff6319;
+  --s: #0039a6;
+  --d: #00933c;
+  --f: #ee352e;
+  --t: #6d6e71;
+  --y: #fccc0a;
+  --pad: clamp(16px, 4vw, 48px);
+  --max: 1280px;
+  --band: 64px;
+  --now: 0px;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--band) + var(--now) + 16px); scrollbar-color: var(--ink) var(--ground); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--a);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--a); color: var(--ink); }
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-track { background: var(--ground); }
+::-webkit-scrollbar-thumb { background: var(--ink); border: 3px solid var(--ground); }
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--a); }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.band :focus-visible, .terminus :focus-visible { outline-color: #fff; }
+
+.skip {
+  position: absolute; left: 12px; top: -60px; z-index: 50;
+  background: var(--a); color: var(--ink); padding: 10px 14px; font-weight: 700; text-decoration: none;
+}
+.skip:focus { top: 12px; }
+
+.bullet {
+  display: inline-grid; place-items: center; flex: none;
+  width: var(--b, 30px); height: var(--b, 30px); border-radius: 50%;
+  background: var(--c); color: var(--k, #fff);
+  font-weight: 750; font-size: calc(var(--b, 30px) * .58); line-height: 1;
+  letter-spacing: 0;
+}
+.bullet.y { color: var(--ink); }
+
+/* Signage band */
+.band {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--ink); color: #fff;
+}
+.band-inner {
+  max-width: var(--max); margin: 0 auto; height: var(--band);
+  padding: 0 var(--pad);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  background: linear-gradient(#fff, #fff) no-repeat 0 7px / 100% 2px;
+}
+.band-name { font-weight: 750; font-size: clamp(1.0625rem, 1.6vw, 1.375rem); letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
+.band-nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(6px, 1.2vw, 18px); }
+.band-nav a { display: flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: .9375rem; padding: 6px 0; }
+.band-nav a .bullet { --b: 28px; transition: transform .3s var(--ease); }
+.band-nav a:hover .bullet, .band-nav a[aria-current="true"] .bullet { transform: scale(1.12); }
+.band-nav a[aria-current="true"] span:last-child { text-decoration: underline; text-decoration-color: var(--a); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+@media (max-width: 1099px) { .band-nav .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .band-nav a .bullet { --b: 26px; } }
+
+.band-now { display: none; }
+@media (max-width: 1099px) {
+  :root { --now: 34px; }
+  .band[data-current] .band-now { display: block; }
+  .band-now-inner {
+    max-width: var(--max); margin: 0 auto; height: var(--now); padding: 0 var(--pad);
+    display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: .9375rem;
+    background: linear-gradient(var(--cur, #fff), var(--cur, #fff)) no-repeat 0 100% / 100% 5px;
+    padding-bottom: 5px;
+  }
+  .band-now .bullet { --b: 20px; --c: var(--cur); font-size: 11px; }
+  .band-now .bullet[hidden] { display: none; }
+}
+
+/* Hero */
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+.hero { padding-block: clamp(36px, 6vh, 72px) clamp(48px, 8vh, 96px); }
+.hero-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: center; }
+.hero-copy { grid-column: 1 / span 5; }
+.hero-map { grid-column: 6 / span 7; }
+@media (max-width: 1023px) { .hero-grid { grid-template-columns: minmax(0, 1fr); row-gap: 40px; } .hero-copy, .hero-map { grid-column: 1; } }
+
+.hero h1 {
+  font-size: clamp(2.35rem, 1.2rem + 3.4vw, 4.25rem);
+  line-height: 1.02; letter-spacing: -.03em; font-weight: 760;
+  max-width: 14ch;
+}
+.hero .lede { margin-top: 24px; font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); color: var(--ink-2); max-width: 40ch; }
+.hero .where { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-weight: 600; font-size: .9375rem; }
+.hero .where span { display: inline-flex; align-items: center; gap: 8px; }
+.hero .where span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2.5px solid var(--ink); background: #fff; }
+
+.actions { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 12px;
+  min-height: 54px; padding: 0 22px 0 14px;
+  background: var(--ink); color: #fff; text-decoration: none;
+  font-weight: 700; font-size: 1.0625rem;
+  transition: background-color .25s var(--ease), color .25s var(--ease);
+}
+.btn .bullet { --b: 30px; --c: var(--a); --k: var(--ink); transition: transform .35s var(--ease); }
+.btn:hover { background: var(--a); color: var(--ink); }
+.btn:hover .bullet { background: var(--ink); color: #fff; transform: translateX(3px); }
+.btn.s:hover { background: var(--s); color: #fff; }
+.btn.out { background: #fff; color: var(--ink); border: 3px solid var(--ink); padding-left: 11px; }
+.btn.out .bullet { --c: var(--ink); --k: #fff; }
+.btn.out:hover { background: var(--ink); color: #fff; }
+.btn.out:hover .bullet { background: var(--a); color: var(--ink); transform: translateY(2px); }
+.alt { display: inline-flex; gap: 26px; white-space: nowrap; }
+.textlink { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; min-height: 44px; }
+.icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: square; }
+
+/* Route map */
+.map {
+  margin: 0; background: var(--panel); border: 2px solid var(--ink);
+}
+.map-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 16px; border-bottom: 2px solid var(--ink);
+  font-weight: 700; font-size: .9375rem;
+}
+.map-head > span { display: inline-flex; align-items: center; gap: 10px; }
+.map-head .bullet { --b: 26px; --c: var(--a); --k: var(--ink); }
+.map-head small { font-weight: 500; font-size: .8125rem; color: var(--ink-2); }
+.map svg { width: 100%; height: auto; }
+.map .svg-wide { display: block; }
+.map .svg-tall { display: none; }
+@media (max-width: 639px) { .map .svg-wide { display: none; } .map .svg-tall { display: block; } }
+
+.rm .line { fill: none; stroke: var(--a); stroke-width: 12; stroke-linejoin: round; stroke-linecap: butt; }
+.rm .stn { fill: #fff; stroke: var(--ink); stroke-width: 4; }
+.rm .tick { fill: #fff; stroke: var(--ink); stroke-width: 3.5; }
+.rm text { font-family: "Archivo", Arial, sans-serif; fill: var(--ink); }
+.rm .lbl { font-size: 17px; font-weight: 700; }
+.rm .sub { font-size: 13px; font-weight: 500; fill: var(--ink-2); }
+.rm .tag rect { fill: var(--ink); }
+.rm .tag text { fill: #fff; font-size: 13px; font-weight: 700; }
+.rm .route { cursor: pointer; transition: opacity .3s var(--ease); outline: none; }
+.rm .route:focus-visible .line { stroke: var(--ink); }
+.rm .hit { fill: none; stroke: transparent; stroke-width: 34; pointer-events: stroke; }
+.rm.has-active .route:not(.is-active) { opacity: .22; }
+.rm .train { fill: #fff; stroke: var(--ink); stroke-width: 4; }
+
+.map-cap {
+  padding: 16px; border-top: 2px solid var(--ink); min-height: 132px;
+  display: grid; gap: 6px; align-content: start;
+}
+.map-cap strong { font-size: 1.125rem; }
+.map-cap p { color: var(--ink-2); max-width: 62ch; }
+.map-cap .via { font-size: .875rem; font-weight: 600; color: var(--ink); }
+.map-hint { font-size: .8125rem; color: var(--ink-2); padding: 0 16px 14px; }
+
+/* Line layout */
+.lines { display: grid; grid-template-columns: 1fr; gap: 0; }
+@media (min-width: 1100px) { .lines { grid-template-columns: 210px minmax(0, 1fr); gap: 48px; } }
+
+.strip { display: none; }
+@media (min-width: 1100px) { .strip { display: block; } }
+.strip ol { position: sticky; top: calc(var(--band) + 40px); list-style: none; margin: 0; padding: 0; }
+.strip li { position: relative; padding-bottom: 30px; }
+.strip li:last-child { padding-bottom: 0; }
+.strip li::before {
+  content: ""; position: absolute; left: 13px; top: 18px; bottom: -14px; width: 8px;
+  background: var(--c); transition: background-color .4s var(--ease);
+}
+.strip li:last-child::before { display: none; }
+.strip li[data-state="ahead"]::before { background: var(--ahead); }
+.strip a { position: relative; display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 600; font-size: .9375rem; min-height: 34px; }
+.strip .stop {
+  width: 34px; height: 34px; border-radius: 50%; flex: none;
+  background: #fff; border: 5px solid var(--ink);
+  display: grid; place-items: center; font-weight: 750; font-size: .875rem; color: var(--ink);
+  transition: background-color .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
+}
+.strip li[data-state="ahead"] .stop { border-color: var(--ahead); color: var(--t); }
+.strip li[data-state="current"] .stop { background: var(--c); color: var(--k, #fff); border-color: var(--ink); }
+.strip li.y[data-state="current"] .stop { color: var(--ink); }
+.strip li[data-state="current"] a { font-weight: 750; }
+.strip .term { width: 34px; height: 12px; border-radius: 0; background: var(--ink); border: 0; }
+
+section.line { scroll-margin-top: calc(var(--band) + var(--now) + 16px); padding-bottom: clamp(56px, 9vh, 104px); }
+.sign {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px;
+  background: var(--ink) linear-gradient(#fff, #fff) no-repeat 0 7px / 100% 2px;
+  color: #fff; padding: 22px 20px 16px;
+}
+.sign .bullet { --b: 46px; }
+.sign h2 { font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.375rem); line-height: 1.05; letter-spacing: -.02em; font-weight: 750; }
+.sign .meta { margin-left: auto; font-size: .9375rem; font-weight: 500; color: #d9dbdc; }
+@media (max-width: 759px) { .sign .meta { margin-left: 0; flex-basis: 100%; } }
+
+.intro { margin-top: 28px; max-width: 64ch; font-size: 1.125rem; color: var(--ink-2); }
+
+.stops {
+  position: relative; list-style: none; margin: 36px 0 0; padding: 0;
+}
+.stops::before { content: ""; position: absolute; left: 13px; top: 10px; bottom: 10px; width: 8px; background: var(--c); }
+.stops > li { position: relative; padding: 0 0 44px 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 40px; }
+.stops > li:last-child { padding-bottom: 0; }
+.stops > li::before {
+  content: ""; position: absolute; z-index: 1; left: 3px; top: 3px; width: 28px; height: 28px; border-radius: 50%;
+  background: #fff; border: 5px solid var(--ink);
+}
+@media (min-width: 760px) { .stops > li.fig { grid-template-columns: minmax(0, 1fr) 15rem; } }
+.stops h3 { font-size: clamp(1.25rem, 1.1rem + .5vw, 1.5rem); line-height: 1.2; letter-spacing: -.01em; font-weight: 720; }
+.stops p { margin-top: 8px; max-width: 64ch; }
+.via { margin-top: 12px; font-size: .9375rem; font-weight: 600; }
+.via b { font-weight: 500; color: var(--ink-2); margin-right: 8px; }
+
+.figure { align-self: start; border-top: 4px solid var(--ink); padding-top: 10px; }
+.figure .num { display: block; font-size: clamp(2.5rem, 2rem + 1.6vw, 3.5rem); line-height: 1; font-weight: 780; letter-spacing: -.03em; }
+.figure .num small { font-size: clamp(1rem, .9rem + .4vw, 1.25rem); font-weight: 700; letter-spacing: 0; }
+.figure span:last-child { display: block; margin-top: 8px; font-size: .9375rem; color: var(--ink-2); }
+
+/* Journey time */
+.journey { margin-top: 18px; display: grid; gap: 10px; max-width: 560px; }
+.leg { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: center; gap: 12px; font-size: .9375rem; font-weight: 600; }
+.leg .track { position: relative; height: 26px; }
+.leg .run {
+  position: absolute; left: 0; top: 9px; height: 8px; width: var(--w); background: var(--c);
+}
+.leg.before .run { background: var(--ahead); }
+.leg .run::before, .leg .run::after {
+  content: ""; position: absolute; top: -9px; width: 26px; height: 26px; border-radius: 50%;
+  background: #fff; border: 4px solid var(--ink);
+}
+.leg .run::before { left: -4px; }
+.leg .run::after { right: -13px; }
+.leg .run i { position: absolute; left: calc(100% + 22px); top: -8px; font-style: normal; font-weight: 750; white-space: nowrap; }
+
+/* Tachyon */
+.project { margin-top: 36px; display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .project { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
+.project h3 { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); letter-spacing: -.025em; line-height: 1.05; font-weight: 760; }
+.project ul { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.project li { position: relative; padding-left: 28px; max-width: 58ch; }
+.project li::before { content: ""; position: absolute; left: 0; top: .5em; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--s); }
+.project .pitch { margin-top: 16px; max-width: 58ch; font-size: 1.125rem; }
+.project .actions { margin-top: 26px; }
+
+.schema { margin: 0; background: var(--panel); border: 2px solid var(--ink); }
+.schema .map-head .bullet { --c: var(--s); --k: #fff; }
+.bm text { font-family: "Archivo", Arial, sans-serif; fill: var(--ink); }
+.bm .rowlbl { font-size: 17px; font-weight: 700; }
+.bm .bits rect { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+.bm .bits rect.on { fill: var(--s); fill-opacity: .35; }
+.bm .bits rect.hot { fill: var(--s); fill-opacity: 1; }
+.bm .links path { fill: none; stroke: var(--ahead); stroke-width: 4; }
+.bm .links path.hot { stroke: var(--s); stroke-width: 6; }
+.bm .q rect { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+.bm .q rect.head { fill: var(--s); }
+.bm .q text { font-size: 13px; font-weight: 700; text-anchor: middle; }
+.bm .q text.inv { fill: #fff; }
+.bm .q path { stroke: var(--ink); stroke-width: 2.5; fill: none; }
+.bm .pool rect { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+.bm .pool rect.used { fill: var(--s); fill-opacity: .35; }
+.bm .free path { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.bm-notes { list-style: none; margin: 0; padding: 14px 16px 16px; border-top: 2px solid var(--ink); display: grid; gap: 10px; font-size: .9375rem; color: var(--ink-2); }
+.bm-notes b { color: var(--ink); font-weight: 700; }
+
+/* Connections (toolkit) */
+.connections { margin: 32px 0 0; border-top: 2px solid var(--ink); }
+.connections div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 32px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+@media (min-width: 760px) { .connections div { grid-template-columns: 14rem minmax(0, 1fr); } }
+.connections dt { font-weight: 720; }
+.connections dd { margin: 0; color: var(--ink-2); }
+
+/* Terminus */
+.terminus { background: var(--ink); color: #fff; margin-top: clamp(24px, 4vh, 48px); }
+.terminus-inner {
+  max-width: var(--max); margin: 0 auto; padding: clamp(56px, 10vh, 112px) var(--pad) 32px;
+  position: relative;
+}
+.terminus-inner::before { content: ""; position: absolute; left: var(--pad); right: var(--pad); top: 10px; height: 2px; background: #fff; }
+.terminus-inner::after { content: ""; position: absolute; left: var(--pad); top: 4px; width: 44px; height: 14px; background: var(--a); }
+.terminus h2 { margin-top: 0; font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4.5rem); line-height: 1.02; letter-spacing: -.03em; font-weight: 760; max-width: 20ch; text-wrap: balance; }
+.mail {
+  margin-top: 28px; display: inline-flex; align-items: center; gap: 14px;
+  font-size: clamp(1.25rem, 1rem + 1.4vw, 2rem); font-weight: 700; text-decoration: none;
+  border-bottom: 4px solid var(--a); padding-bottom: 6px; overflow-wrap: anywhere;
+  transition: color .25s var(--ease);
+}
+.mail:hover { color: var(--a); }
+.terminus .others { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.terminus .others a { text-decoration-color: var(--a); }
+.foot { margin-top: clamp(56px, 10vh, 96px); padding-top: 18px; border-top: 1px solid #3a3c40; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: .875rem; color: #b9bcbe; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band">
+  <div class="band-inner">
+    <a class="band-name" href="#top">Arghya Sahoo</a>
+    <nav class="band-nav" aria-label="Sections">
+      <ul>
+        <li><a href="#agentic" data-nav="agentic"><span class="bullet" style="--c:var(--a);--k:var(--ink)" aria-hidden="true">A</span><span class="label">AI tooling</span></a></li>
+        <li><a href="#systems" data-nav="systems"><span class="bullet" style="--c:var(--s)" aria-hidden="true">S</span><span class="label">Systems</span></a></li>
+        <li><a href="#delivery" data-nav="delivery"><span class="bullet" style="--c:var(--d);--k:var(--ink)" aria-hidden="true">D</span><span class="label">Delivery</span></a></li>
+        <li><a href="#finance" data-nav="finance"><span class="bullet" style="--c:var(--f);--k:var(--ink)" aria-hidden="true">F</span><span class="label">Finance</span></a></li>
+        <li><a href="#toolkit" data-nav="toolkit"><span class="bullet" style="--c:var(--t)" aria-hidden="true">T</span><span class="label">Tech stack</span></a></li>
+        <li><a href="#recognition" data-nav="recognition"><span class="bullet y" style="--c:var(--y)" aria-hidden="true">Y</span><span class="label">Education</span></a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="band-now" aria-hidden="true"><div class="band-now-inner"><span class="bullet" data-now="bullet"></span><span data-now="label"></span></div></div>
+</header>
+
+<main id="main">
+  <div class="wrap hero" id="top">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>AI agent and backend engineer who turns manual work into automation.</h1>
+        <p class="lede">At NRI FT India since 2022, building AI agent tooling in Python and backend systems in Java. My automation work removed 20 hours a week of project-management overhead and cut deployment time by 66%.</p>
+        <p class="where"><span>Kolkata, India</span><span>Associate Software Engineer</span><span>B.Tech CSE, CGPA 9.22</span></p>
+        <div class="actions">
+          <a class="btn" href="mailto:sahoo.arg@gmail.com"><span class="bullet" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>Email me</a>
+          <a class="btn out" href="assets/arghya-sahoo-resume.pdf" download="Arghya-Sahoo-Resume.pdf" type="application/pdf"><span class="bullet" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>Download résumé</a>
+          <span class="alt">
+            <a class="textlink" href="https://in.linkedin.com/in/arghya-sahoo" rel="noopener">LinkedIn<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+            <a class="textlink" href="https://github.com/args-1" rel="noopener">GitHub<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+          </span>
+        </div>
+      </div>
+
+      <figure class="map hero-map" aria-labelledby="map-title">
+        <div class="map-head">
+          <span id="map-title"><span class="bullet" aria-hidden="true">A</span>My orchestration system at a glance</span>
+          <small>Diagram not to scale</small>
+        </div>
+
+        <svg class="rm svg-wide" viewBox="0 0 760 470" role="group" aria-label="Route map: commands enter the orchestrator, which branches to remote tool invocation, automated plugins and JIRA automation with CLI, Web and MCP interfaces.">
+          <g class="route trunk" data-route="core" tabindex="0" role="button" aria-label="Command orchestrator">
+            <path class="hit" d="M40 240 H200"/>
+            <path class="line" d="M40 240 H200"/>
+            <circle class="tick" cx="40" cy="240" r="11"/>
+            <text class="lbl" x="28" y="276" text-anchor="start">Commands in</text>
+          </g>
+          <g class="route" data-route="tools" tabindex="0" role="button" aria-label="Remote tool invocation">
+            <path class="hit" d="M200 240 H280 L410 110 H700"/>
+            <path class="line" d="M200 240 H280 L410 110 H700"/>
+            <circle class="tick" cx="700" cy="110" r="11"/>
+            <text class="lbl" x="712" y="80" text-anchor="end">Remote tool invocation</text>
+          </g>
+          <g class="route" data-route="plugins" tabindex="0" role="button" aria-label="Automated plugins">
+            <path class="hit" d="M200 240 H280 L410 370 H700"/>
+            <path class="line" d="M200 240 H280 L410 370 H700"/>
+            <circle class="tick" cx="700" cy="370" r="11"/>
+            <text class="lbl" x="712" y="412" text-anchor="end">Automated plugins</text>
+          </g>
+          <g class="route" data-route="jira" tabindex="0" role="button" aria-label="JIRA automation">
+            <path class="hit" d="M200 240 H560 M560 240 L600 200 H660 M560 240 H660 M560 240 L600 280 H660"/>
+            <path class="line" d="M200 240 H560 L600 200 H660"/>
+            <path class="line" d="M560 240 H660"/>
+            <path class="line" d="M560 240 L600 280 H660"/>
+            <rect class="stn" x="456" y="226" width="28" height="28" rx="14"/>
+            <circle class="tick" cx="660" cy="200" r="10"/>
+            <circle class="tick" cx="660" cy="240" r="10"/>
+            <circle class="tick" cx="660" cy="280" r="10"/>
+            <text class="lbl" x="676" y="206">CLI</text>
+            <text class="lbl" x="676" y="246">Web</text>
+            <text class="lbl" x="676" y="286">MCP</text>
+            <text class="lbl" x="470" y="212" text-anchor="middle">JIRA automation</text>
+            <g class="tag"><rect x="402" y="266" width="136" height="26"/><text x="470" y="284" text-anchor="middle">−20 h / week</text></g>
+          </g>
+          <rect class="stn" x="186" y="212" width="28" height="56" rx="14"/>
+          <text class="lbl" x="200" y="180" text-anchor="middle" pointer-events="none">Orchestrator</text>
+          <text class="sub" x="200" y="200" text-anchor="middle" pointer-events="none">LangGraph</text>
+          <path id="train-wide" d="M40 240 H470" fill="none" stroke="none"/>
+          <circle class="train" r="8" cx="40" cy="240" data-train="train-wide"/>
+        </svg>
+
+        <svg class="rm svg-tall" viewBox="0 0 360 500" role="group" aria-label="Route map: commands enter the orchestrator, which branches to remote tool invocation, automated plugins and JIRA automation with CLI, Web and MCP interfaces.">
+          <g class="route trunk" data-route="core" tabindex="0" role="button" aria-label="Command orchestrator">
+            <path class="hit" d="M40 28 V100"/>
+            <path class="line" d="M40 28 V100"/>
+            <circle class="tick" cx="40" cy="28" r="11"/>
+            <text class="lbl" x="66" y="34">Commands in</text>
+          </g>
+          <g class="route" data-route="tools" tabindex="0" role="button" aria-label="Remote tool invocation">
+            <path class="hit" d="M40 100 V150 L90 200 H130"/>
+            <path class="line" d="M40 100 V150 L90 200 H130"/>
+            <circle class="tick" cx="130" cy="200" r="10"/>
+            <text class="lbl" x="148" y="206">Remote tool invocation</text>
+          </g>
+          <g class="route" data-route="plugins" tabindex="0" role="button" aria-label="Automated plugins">
+            <path class="hit" d="M40 100 V230 L90 280 H130"/>
+            <path class="line" d="M40 100 V230 L90 280 H130"/>
+            <circle class="tick" cx="130" cy="280" r="10"/>
+            <text class="lbl" x="148" y="286">Automated plugins</text>
+          </g>
+          <g class="route" data-route="jira" tabindex="0" role="button" aria-label="JIRA automation">
+            <path class="hit" d="M40 100 V440 H300"/>
+            <path class="line" d="M40 100 V440 H300"/>
+            <rect class="stn" x="26" y="346" width="28" height="28" rx="14"/>
+            <text class="lbl" x="66" y="358">JIRA automation</text>
+            <g class="tag"><rect x="66" y="368" width="118" height="24"/><text x="125" y="385" text-anchor="middle">−20 h / week</text></g>
+            <circle class="tick" cx="120" cy="440" r="10"/>
+            <circle class="tick" cx="210" cy="440" r="10"/>
+            <circle class="tick" cx="300" cy="440" r="10"/>
+            <text class="lbl" x="120" y="478" text-anchor="middle">CLI</text>
+            <text class="lbl" x="210" y="478" text-anchor="middle">Web</text>
+            <text class="lbl" x="300" y="478" text-anchor="middle">MCP</text>
+          </g>
+          <rect class="stn" x="12" y="86" width="56" height="28" rx="14"/>
+          <text class="lbl" x="84" y="100" pointer-events="none">Orchestrator</text>
+          <text class="sub" x="84" y="118" pointer-events="none">LangGraph</text>
+          <path id="train-tall" d="M40 28 V360" fill="none" stroke="none"/>
+          <circle class="train" r="8" cx="40" cy="28" data-train="train-tall"/>
+        </svg>
+
+        <figcaption class="map-cap" aria-live="polite">
+          <strong data-cap="title">Command orchestrator</strong>
+          <p data-cap="body">A distributed system that routes engineering commands to automated plugins and remote tools, raising the team’s engineering efficiency.</p>
+          <span class="via" data-cap="via">Python 3.12 · LangGraph</span>
+        </figcaption>
+        <p class="map-hint">Hover over or tab to a branch for details.</p>
+      </figure>
+    </div>
+  </div>
+
+  <div class="wrap lines">
+    <nav class="strip" aria-label="Page line">
+      <ol>
+        <li style="--c:var(--a);--k:var(--ink)" data-state="current"><a href="#agentic" data-strip="agentic"><span class="stop" aria-hidden="true">A</span>AI agent tooling</a></li>
+        <li style="--c:var(--s)" data-state="ahead"><a href="#systems" data-strip="systems"><span class="stop" aria-hidden="true">S</span>Systems</a></li>
+        <li style="--c:var(--d);--k:var(--ink)" data-state="ahead"><a href="#delivery" data-strip="delivery"><span class="stop" aria-hidden="true">D</span>Delivery</a></li>
+        <li style="--c:var(--f);--k:var(--ink)" data-state="ahead"><a href="#finance" data-strip="finance"><span class="stop" aria-hidden="true">F</span>Financial systems</a></li>
+        <li style="--c:var(--t)" data-state="ahead"><a href="#toolkit" data-strip="toolkit"><span class="stop" aria-hidden="true">T</span>Tech stack</a></li>
+        <li class="y" style="--c:var(--y)" data-state="ahead"><a href="#recognition" data-strip="recognition"><span class="stop" aria-hidden="true">Y</span>Awards &amp; education</a></li>
+        <li style="--c:var(--ink)" data-state="ahead"><a href="#contact" data-strip="contact"><span class="stop term" aria-hidden="true"></span>Contact</a></li>
+      </ol>
+    </nav>
+
+    <div>
+      <section class="line" id="agentic" style="--c:var(--a);--k:var(--ink)" aria-labelledby="agentic-h">
+        <header class="sign">
+          <span class="bullet" aria-hidden="true">A</span>
+          <h2 id="agentic-h">AI agent tooling</h2>
+          <p class="meta">Associate Software Engineer · NRI FT India · Oct 2022 – present</p>
+        </header>
+        <ol class="stops">
+          <li>
+            <div>
+              <h3>LangGraph command orchestration system</h3>
+              <p>Designed and built a distributed orchestration system with a remote tool-invocation module, then built automated plugins on it to raise the team’s engineering efficiency.</p>
+              <p class="via"><b>Built with</b> Python 3.12 · LangGraph</p>
+            </div>
+          </li>
+          <li class="fig">
+            <div>
+              <h3>Multi-tenant JIRA automation</h3>
+              <p>Built a JIRA automation platform with command-line, web and MCP (Model Context Protocol) interfaces, connected to the orchestrator.</p>
+              <p class="via"><b>Built with</b> Python 3.12 · FastAPI · MCP</p>
+            </div>
+            <p class="figure"><span class="num">20 h<small> / week</small></span><span>of project-management overhead eliminated</span></p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="line" id="systems" style="--c:var(--s)" aria-labelledby="systems-h">
+        <header class="sign">
+          <span class="bullet" aria-hidden="true">S</span>
+          <h2 id="systems-h">Low-latency systems</h2>
+          <p class="meta">Personal project on GitHub</p>
+        </header>
+        <div class="project">
+          <div>
+            <h3>Tachyon</h3>
+            <p class="pitch">A Java 21 order book engine built for speed. It matches orders without allocating memory, so garbage-collection pauses never slow it down.</p>
+            <p class="via"><b>Built with</b> Java 21 · bit manipulation · zero-allocation design</p>
+            <ul>
+              <li>Mechanical sympathy and bit-packed primitives manage order book state.</li>
+              <li>An intrusive free-list memory pool and a hierarchical bitmap price registry give O(1) price-time priority execution.</li>
+            </ul>
+            <div class="actions">
+              <a class="btn s" href="https://github.com/args-1/tachyon" rel="noopener"><span class="bullet" style="--c:var(--s)" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>View the code on GitHub</a>
+            </div>
+          </div>
+          <figure class="schema" aria-labelledby="bm-title">
+            <div class="map-head">
+              <span id="bm-title"><span class="bullet" aria-hidden="true">S</span>How it finds the best price in constant time</span>
+              <small>Schematic, not the exact layout</small>
+            </div>
+            <svg class="bm" viewBox="16 0 452 372" role="img" aria-labelledby="bm-title bm-notes">
+              <text class="rowlbl" x="32" y="32">Summary word</text>
+              <g class="bits l0"><rect x="32" y="44" width="26" height="26"/><rect x="58" y="44" width="26" height="26"/><rect class="on" x="84" y="44" width="26" height="26"/><rect x="110" y="44" width="26" height="26"/><rect x="136" y="44" width="26" height="26"/><rect x="162" y="44" width="26" height="26"/><rect x="188" y="44" width="26" height="26"/><rect class="on" x="214" y="44" width="26" height="26"/><rect x="240" y="44" width="26" height="26"/><rect x="266" y="44" width="26" height="26"/><rect x="292" y="44" width="26" height="26"/><rect x="318" y="44" width="26" height="26"/><rect class="on hot" x="344" y="44" width="26" height="26"/><rect x="370" y="44" width="26" height="26"/><rect x="396" y="44" width="26" height="26"/><rect x="422" y="44" width="26" height="26"/></g>
+              <g class="links"><path d="M97 70 V134"/><path d="M227 70 V134"/><path class="hot" d="M357 70 V134"/></g>
+              <text class="rowlbl" x="32" y="186">Group words</text>
+              <g class="bits l1"><rect x="33" y="134" width="16" height="22"/><rect class="on" x="49" y="134" width="16" height="22"/><rect x="65" y="134" width="16" height="22"/><rect x="81" y="134" width="16" height="22"/><rect x="97" y="134" width="16" height="22"/><rect class="on" x="113" y="134" width="16" height="22"/><rect x="129" y="134" width="16" height="22"/><rect x="145" y="134" width="16" height="22"/><rect x="163" y="134" width="16" height="22"/><rect x="179" y="134" width="16" height="22"/><rect x="195" y="134" width="16" height="22"/><rect class="on" x="211" y="134" width="16" height="22"/><rect x="227" y="134" width="16" height="22"/><rect x="243" y="134" width="16" height="22"/><rect x="259" y="134" width="16" height="22"/><rect x="275" y="134" width="16" height="22"/><rect class="on" x="293" y="134" width="16" height="22"/><rect x="309" y="134" width="16" height="22"/><rect x="325" y="134" width="16" height="22"/><rect x="341" y="134" width="16" height="22"/><rect x="357" y="134" width="16" height="22"/><rect x="373" y="134" width="16" height="22"/><rect class="on hot" x="389" y="134" width="16" height="22"/><rect x="405" y="134" width="16" height="22"/></g>
+              <g class="links"><path class="hot" d="M397 156 V206"/></g>
+              <text class="rowlbl" x="32" y="228">Best price</text>
+              <g class="q">
+                <path d="M281 221 H297 M353 221 H369"/>
+                <rect x="225" y="206" width="56" height="30"/><text x="253" y="226">t3</text>
+                <rect x="297" y="206" width="56" height="30"/><text x="325" y="226">t2</text>
+                <rect class="head" x="369" y="206" width="56" height="30"/><text class="inv" x="397" y="226">t1</text>
+              </g>
+              <text class="rowlbl" x="32" y="284">Order pool</text>
+              <g class="pool"><rect class="used" x="32" y="296" width="32" height="28"/><rect class="used" x="64" y="296" width="32" height="28"/><rect x="96" y="296" width="32" height="28"/><rect class="used" x="128" y="296" width="32" height="28"/><rect class="used" x="160" y="296" width="32" height="28"/><rect x="192" y="296" width="32" height="28"/><rect class="used" x="224" y="296" width="32" height="28"/><rect x="256" y="296" width="32" height="28"/><rect x="288" y="296" width="32" height="28"/><rect class="used" x="320" y="296" width="32" height="28"/><rect class="used" x="352" y="296" width="32" height="28"/><rect x="384" y="296" width="32" height="28"/></g>
+              <g class="free">
+                <path d="M112 324 L128 340 H192 L208 324"/>
+                <path d="M208 324 L224 340 H256 L272 324"/>
+                <path d="M272 324 L288 340 L304 324"/>
+                <path d="M304 324 L320 340 H384 L400 324"/>
+              </g>
+            </svg>
+            <ol class="bm-notes" id="bm-notes">
+              <li><b>Summary and group words.</b> One bit per price group, then one bit per price level. Following the highest set bit at each level reaches the best price in constant time.</li>
+              <li><b>Best price.</b> Orders at that level wait in time order; t1 is served first.</li>
+              <li><b>Order pool.</b> Each free slot points to the next free slot, so memory is reused, never allocated.</li>
+            </ol>
+          </figure>
+        </div>
+      </section>
+
+      <section class="line" id="delivery" style="--c:var(--d);--k:var(--ink)" aria-labelledby="delivery-h">
+        <header class="sign">
+          <span class="bullet" aria-hidden="true">D</span>
+          <h2 id="delivery-h">Delivery &amp; CI/CD</h2>
+          <p class="meta">NRI FT India</p>
+        </header>
+        <ol class="stops">
+          <li class="fig">
+            <div>
+              <h3>Automated releases across environments</h3>
+              <p>Replaced a manual, multi-environment release procedure with shell-script automation, which virtually eliminated configuration errors.</p>
+              <div class="journey" role="img" aria-label="Deployment time per sprint: 6 hours before, 2 hours after.">
+                <div class="leg before"><span>Before</span><span class="track"><span class="run" style="--w:calc(100% - 80px)"><i>6 h</i></span></span></div>
+                <div class="leg"><span>After</span><span class="track"><span class="run" style="--w:calc((100% - 80px) / 3)"><i>2 h</i></span></span></div>
+              </div>
+              <p class="via"><b>Built with</b> Bash · shell scripting</p>
+            </div>
+            <p class="figure"><span class="num">66%</span><span>less deployment time per sprint</span></p>
+          </li>
+          <li class="fig">
+            <div>
+              <h3>CI/CD pipelines for daily QA</h3>
+              <p>Built automated CI/CD deployment pipelines for the daily QA workflow, replacing manual builds.</p>
+              <p class="via"><b>Built with</b> Jenkins · Docker · Gradle · Maven</p>
+            </div>
+            <p class="figure"><span class="num">5+ h<small> / week</small></span><span>of engineering time recovered from manual builds</span></p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="line" id="finance" style="--c:var(--f);--k:var(--ink)" aria-labelledby="finance-h">
+        <header class="sign">
+          <span class="bullet" aria-hidden="true">F</span>
+          <h2 id="finance-h">Financial systems</h2>
+          <p class="meta">NRI FT India</p>
+        </header>
+        <ol class="stops">
+          <li>
+            <div>
+              <h3>Swap trade termination</h3>
+              <p>Delivered reliable end-to-end processing for swap trade terminations that meets critical client compliance requirements.</p>
+              <p class="via"><b>Built with</b> Java 11 · Spring MVC · Oracle Database · Oracle Advanced Queue</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="line" id="toolkit" style="--c:var(--t)" aria-labelledby="toolkit-h">
+        <header class="sign">
+          <span class="bullet" aria-hidden="true">T</span>
+          <h2 id="toolkit-h">Tech stack</h2>
+        </header>
+        <dl class="connections">
+          <div><dt>Languages</dt><dd>Java 21 · Python 3.12 · Bash 4.4 · SQL</dd></div>
+          <div><dt>Frameworks &amp; libraries</dt><dd>Spring Boot 3 · Apache CoreUtils · LangGraph</dd></div>
+          <div><dt>Infrastructure &amp; tools</dt><dd>Docker · Kubernetes · Jenkins · Git · Gradle · Maven</dd></div>
+          <div><dt>Architecture &amp; concepts</dt><dd>Microservices · MVC · Domain-Driven Design · CI/CD · REST APIs · Data structures &amp; algorithms · Prompt and context engineering</dd></div>
+        </dl>
+      </section>
+
+      <section class="line" id="recognition" style="--c:var(--y)" aria-labelledby="recognition-h">
+        <header class="sign">
+          <span class="bullet y" aria-hidden="true">Y</span>
+          <h2 id="recognition-h">Awards &amp; education</h2>
+        </header>
+        <ol class="stops">
+          <li>
+            <div>
+              <h3>Shining Star Award, 2024 and 2026</h3>
+              <p>Received twice at NRI FT India for pioneering the command orchestration system, learning agility and cross-team collaboration.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Comparative Analysis of BERT Models for Sentiment Analysis on Twitter Data</h3>
+              <p>Co-author, published by IEEE in August 2023. <a href="https://ieeexplore.ieee.org/abstract/document/10335061/" rel="noopener">Read it on IEEE&nbsp;Xplore</a>.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>B.Tech, Computer Science and Engineering</h3>
+              <p>Techno International New Town, Kolkata. Graduated July 2023 with a CGPA&nbsp;of&nbsp;9.22.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="terminus" id="contact" aria-labelledby="contact-h">
+  <div class="terminus-inner">
+    <h2 id="contact-h">Want to know more?<br> Get in touch.</h2>
+    <a class="mail" href="mailto:sahoo.arg@gmail.com">sahoo.arg@gmail.com<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="width:28px;height:28px"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    <p class="others">
+      <a href="https://in.linkedin.com/in/arghya-sahoo" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/args-1" rel="noopener">GitHub</a>
+      <a href="https://github.com/args-1/tachyon" rel="noopener">Tachyon</a>
+      <a href="assets/arghya-sahoo-resume.pdf" download="Arghya-Sahoo-Resume.pdf" type="application/pdf">Résumé (PDF, 74&nbsp;KB)</a>
+    </p>
+    <div class="foot">
+      <span>© 2026 Arghya Sahoo · Kolkata, India</span>
+      <span>Route diagrams are schematic and not to scale.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const routes = {
+    core: {
+      title: "Command orchestrator",
+      body: "A distributed system that routes engineering commands to automated plugins and remote tools, raising the team’s engineering efficiency.",
+      via: "Python 3.12 · LangGraph"
+    },
+    tools: {
+      title: "Remote tool invocation",
+      body: "Lets the orchestrator call tools remotely, as part of the same LangGraph system.",
+      via: "Python 3.12 · LangGraph"
+    },
+    plugins: {
+      title: "Automated plugins",
+      body: "Plugins built on the orchestrator that automate routine engineering tasks.",
+      via: "Python 3.12 · LangGraph"
+    },
+    jira: {
+      title: "JIRA automation",
+      body: "A multi-tenant JIRA automation platform with command-line, web and MCP interfaces, connected to the orchestrator. It removed 20 hours a week of project-management overhead.",
+      via: "Python 3.12 · FastAPI · MCP"
+    }
+  };
+  const cap = {
+    title: document.querySelector('[data-cap="title"]'),
+    body: document.querySelector('[data-cap="body"]'),
+    via: document.querySelector('[data-cap="via"]')
+  };
+  const maps = document.querySelectorAll(".rm");
+  const activate = (key) => {
+    const r = routes[key];
+    if (!r) return;
+    cap.title.textContent = r.title;
+    cap.body.textContent = r.body;
+    cap.via.textContent = r.via;
+    maps.forEach((svg) => {
+      svg.classList.toggle("has-active", key !== "core");
+      svg.querySelectorAll(".route").forEach((g) => {
+        const on = g.dataset.route === key || g.classList.contains("trunk");
+        g.classList.toggle("is-active", on);
+        g.setAttribute("aria-pressed", String(g.dataset.route === key));
+      });
+    });
+  };
+  maps.forEach((svg) => {
+    svg.querySelectorAll(".route").forEach((g) => {
+      const key = g.dataset.route;
+      g.addEventListener("pointerenter", () => activate(key));
+      g.addEventListener("focus", () => activate(key));
+      g.addEventListener("click", () => activate(key));
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(key); }
+      });
+    });
+    svg.addEventListener("pointerleave", () => activate("core"));
+  });
+  activate("core");
+
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
+  document.querySelectorAll(".train").forEach((dot) => {
+    const svg = dot.ownerSVGElement;
+    const path = document.getElementById(dot.dataset.train);
+    const len = path.getTotalLength();
+    const place = (d) => {
+      const p = path.getPointAtLength(d);
+      dot.setAttribute("cx", p.x);
+      dot.setAttribute("cy", p.y);
+    };
+    if (still || getComputedStyle(svg).display === "none") { place(len); return; }
+    const dur = 2400;
+    let start;
+    const step = (ts) => {
+      if (start === undefined) start = ts;
+      const t = Math.min(1, (ts - start) / dur);
+      place(len * ease(t));
+      if (t < 1) requestAnimationFrame(step);
+    };
+    setTimeout(() => requestAnimationFrame(step), 350);
+  });
+
+  const ids = ["agentic", "systems", "delivery", "finance", "toolkit", "recognition", "contact"];
+  const names = { agentic: ["A", "AI agent tooling"], systems: ["S", "Low-latency systems"], delivery: ["D", "Delivery & CI/CD"], finance: ["F", "Financial systems"], toolkit: ["T", "Tech stack"], recognition: ["Y", "Awards & education"], contact: ["", "Contact"] };
+  const band = document.querySelector(".band");
+  const nowBullet = band.querySelector('[data-now="bullet"]');
+  const nowLabel = band.querySelector('[data-now="label"]');
+  const stripItems = ids.map((id) => document.querySelector(`[data-strip="${id}"]`).parentElement);
+  const navLinks = document.querySelectorAll("[data-nav]");
+  const setCurrent = (id) => {
+    const idx = ids.indexOf(id);
+    if (idx < 0) { band.removeAttribute("data-current"); }
+    else {
+      const c = id === "contact" ? "#f6f7f6" : getComputedStyle(document.getElementById(id)).getPropertyValue("--c").trim();
+      band.dataset.current = id;
+      band.style.setProperty("--cur", c);
+      nowBullet.style.setProperty("--k", id === "contact" ? "#fff" : getComputedStyle(document.getElementById(id)).getPropertyValue("--k").trim() || "#fff");
+      nowBullet.textContent = names[id][0];
+      nowBullet.hidden = id === "contact";
+      nowBullet.classList.toggle("y", id === "recognition");
+      nowLabel.textContent = names[id][1];
+    }
+    stripItems.forEach((li, i) => {
+      li.dataset.state = i < idx ? "past" : i === idx ? "current" : "ahead";
+      li.querySelector("a").toggleAttribute("aria-current", i === idx);
+    });
+    navLinks.forEach((a) => {
+      if (a.dataset.nav === id) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+  };
+  const stops = ["top", ...ids].map((id) => document.getElementById(id));
+  let last, queued = false;
+  const pick = () => {
+    queued = false;
+    const line = window.innerHeight * 0.4;
+    let cur = "top";
+    stops.forEach((el) => { if (el.getBoundingClientRect().top <= line) cur = el.id; });
+    if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) cur = "contact";
+    if (cur !== last) { last = cur; setCurrent(cur); }
+  };
+  const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(pick); } };
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  document.fonts.ready.then(schedule);
+  pick();
+})();
+</script>
+</body>
+</html>
